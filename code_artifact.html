@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نقشه‌ساز بافتنی — تبدیل عکس به نقشه با رنگ‌های واقعی بازار</title>
+  <style>
+    :root {
+      --bg: #f8f5f1;
+      --card: #ffffff;
+      --primary: #5b2c20;
+      --primary-hover: #452016;
+      --accent: #c77d4b;
+      --accent-soft: #f6e9dc;
+      --border: #e6dad0;
+      --text: #1f2937;
+      --muted: #5c6470;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(91, 44, 32, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', 'Noto Sans Arabic', 'Tahoma', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 2px 0 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      text-align: center;
+      padding: 14px 12px;
+      border: 2px dashed var(--accent);
+      background: #fdf9f5;
+      color: var(--primary);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: var(--accent-soft);
+      border-color: var(--primary);
+    }
+
+    .dropzone strong { font-size: 0.88rem; }
+    .dropzone span { font-size: 0.76rem; color: var(--muted); }
+
+    /* Controls */
+    .control-group { margin-bottom: 14px; }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .badge-val {
+      background: var(--accent-soft);
+      color: var(--primary);
+      padding: 1px 9px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      font-size: 0.76rem;
+      padding: 5px 9px;
+    }
+
+    .btn-seg {
+      flex: 1;
+      font-size: 0.79rem;
+      padding: 7px 8px;
+    }
+
+    .btn-seg.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      margin-bottom: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Shopping list / Yarn Palette */
+    .palette-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s;
+      text-align: right;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .swatch-item:hover { border-color: var(--accent); }
+
+    .swatch-item.selected {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px rgba(91, 44, 32, 0.14);
+    }
+
+    .swatch-color {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      font-family: monospace;
+    }
+
+    .swatch-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .swatch-name {
+      font-size: 0.81rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .swatch-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .match-tag {
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 5px;
+    }
+
+    /* Canvas area */
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      color: var(--primary);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      overflow: auto;
+      background: #f2ece5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      max-height: 700px;
+    }
+
+    #chartCanvas {
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      touch-action: none;
+    }
+
+    .catalog-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin: 8px 0 0 0;
+    }
+
+    /* Modal for custom yarn brand palette */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .modal-card p {
+      margin: 0 0 10px 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .modal-card textarea {
+      width: 100%;
+      min-height: 150px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+
+    /* Clean print layout */
+    @media print {
+      body { background: #fff; }
+      .topbar, .controls-panel, .canvas-toolbar, .toast, .modal-backdrop { display: none !important; }
+      .workspace { display: block; }
+      .panel { border: none; box-shadow: none; padding: 0; }
+      .canvas-wrap { border: none; background: #fff; max-height: none; overflow: visible; padding: 0; }
+      #printLegend { display: block !important; margin-top: 16px; }
+    }
+
+    #printLegend { display: none; }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #d1d5db;
+      padding: 5px 8px;
+      text-align: right;
+    }
+    .print-table th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>نقشه‌ساز بافتنی</h1>
+        <p>تبدیل هر عکس به نقشه شطرنجی آماده بافت با تطبیق رنگ‌های واقعی بازار</p>
+      </div>
+      <div class="header-actions">
+        <button id="customPaletteBtn" class="btn" type="button">افزودن پالت کاموای دلخواه</button>
+        <button id="printBtn" class="btn" type="button">چاپ / ذخیره PDF</button>
+        <button id="downloadBtn" class="btn btn-primary" type="button">دانلود نقشه (PNG)</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel controls-panel">
+        <h2 class="panel-title">تنظیمات نقشه</h2>
+
+        <div class="control-group">
+          <label id="dropzone" class="dropzone" for="fileInput">
+            <strong>آپلود یا کشیدن عکس به این کادر</strong>
+            <span>هر عکسی (JPG / PNG / WebP) از گوشی یا سیستم</span>
+          </label>
+          <input id="fileInput" type="file" accept="image/*" class="hidden">
+          <div class="btn-row" style="margin-top: 8px;">
+            <button id="resetSampleBtn" class="btn btn-sm" type="button" style="flex:1;">بازگشت به عکس نمونه</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>عرض نقشه (تعداد دونه)</span>
+            <span id="widthVal" class="badge-val">64</span>
+          </div>
+          <input id="widthSlider" type="range" min="30" max="120" step="2" value="64">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span>تعداد رنگ کاموا</span>
+            <span id="colorsVal" class="badge-val">8</span>
+          </div>
+          <input id="colorsSlider" type="range" min="3" max="16" step="1" value="8">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><span>نوع بافت</span></div>
+          <div class="btn-row">
+            <button id="modeKnitBtn" class="btn btn-seg active" type="button">دومیل (۱ : ۰.۸)</button>
+            <button id="modeSquareBtn" class="btn btn-seg" type="button">قلاب / شماره‌دوزی (۱:۱)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><span>مرجع رنگ کاموا / نخ</span></div>
+          <div class="btn-row">
+            <button id="palDmcBtn" class="btn btn-seg active" type="button">رنگ واقعی بازار (DMC)</button>
+            <button id="palFreeBtn" class="btn btn-seg" type="button">رنگ آزاد عکس</button>
+          </div>
+          <div id="customPalRow" class="btn-row hidden" style="margin-top:6px;">
+            <button id="palCustomBtn" class="btn btn-seg" type="button">پالت سفارشی شما</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="checkbox-row">
+            <input id="despeckleChk" type="checkbox" checked>
+            <span>حذف دونه‌های تکی مزاحم</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="codesChk" type="checkbox" checked>
+            <span>نمایش کد حرفی روی دونه‌ها</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="gridChk" type="checkbox" checked>
+            <span>نمایش خطوط شبکه ۱۰تایی</span>
+          </label>
+        </div>
+
+        <h2 class="panel-title">
+          <span>لیست خرید نخ و کاموا</span>
+          <button id="copyListBtn" class="btn btn-sm" type="button">کپی لیست</button>
+        </h2>
+        <div id="paletteList" class="palette-list"></div>
+        <p id="catalogNote" class="catalog-note">
+          رنگ‌ها با جدول رسمی رنگ‌بندی DMC تطبیق داده می‌شوند. روی هر رنگ کلیک کن تا با آن روی نقشه ویرایش دستی انجام دهی.
+        </p>
+      </aside>
+
+      <main class="panel">
+        <div class="canvas-toolbar">
+          <div class="summary-chips">
+            <span id="gridChip" class="chip" dir="ltr">64 × 88</span>
+            <span id="sizeChip" class="chip">حدود ۳۲ × ۳۵ سانتی‌متر</span>
+            <span id="brushHint" class="chip">قلم‌مو: A</span>
+          </div>
+          <div class="btn-row">
+            <button id="resetEditsBtn" class="btn btn-sm" type="button">لغو ویرایش‌های دستی</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+
+        <div id="printLegend">
+          <h3 style="margin: 0 0 8px 0;">لیست رنگ‌های نقشه بافتنی</h3>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th>کد</th>
+                <th>رنگ</th>
+                <th>کد و نام واقعی بازار</th>
+                <th>تعداد دونه</th>
+                <th>تخمین متراژ (متر)</th>
+              </tr>
+            </thead>
+            <tbody id="printLegendBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Custom Yarn Brand Palette Modal -->
+  <div id="customModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>افزودن پالت کاموای بازار (مثلاً Alize یا YarnArt)</h3>
+      <p>هر خط را با فرمت <strong>کد، نام رنگ، کد هگز</strong> وارد کن (مثلاً کاتالوگ فروشگاه یا کامواهایی که در خانه داری). بعد از ذخیره، نقشه دقیقاً با همین رنگ‌ها ساخته می‌شود:</p>
+      <textarea id="customPaletteInput" placeholder="Alize 55, White, #FAFAFA&#10;Alize 62, Cream, #F2E8D5&#10;Alize 60, Black, #141414&#10;Alize 493, Brown, #5A3A29"></textarea>
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="closeModalBtn" class="btn" type="button">انصراف</button>
+        <button id="saveCustomPalBtn" class="btn btn-primary" type="button">ذخیره و اعمال پالت</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SAMPLE_SRC = "data:image/jpeg;base64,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";
+    const CODES = "ABCDEFGHIJKLMNOP";
+
+    // Verified official DMC Mouliné Spécial color catalog (Code, Name, Hex)
+    const DMC_CATALOG = [
+      ["DMC B5200","Snow White","#fafaff"],["DMC BLANC","White","#fcfcfc"],["DMC 3865","Winter White","#f7f7f0"],
+      ["DMC ECRU","Ecru","#eddec4"],["DMC 712","Cream","#f3e8d2"],["DMC 746","Off White","#faf1c7"],
+      ["DMC 3866","Mocha Brown Ultra Very Light","#ddd1be"],["DMC 3033","Mocha Brown Very Light","#d2bda6"],
+      ["DMC 822","Beige Grey Light","#e0d6ba"],["DMC 543","Beige Brown Ultra Very Light","#e5c7ad"],
+      ["DMC 739","Tan Ultra Very Light","#edcda6"],["DMC 738","Tan Very Light","#d5a978"],
+      ["DMC 437","Tan Light","#d19c6a"],["DMC 436","Tan","#b97c4a"],["DMC 435","Brown Very Light","#a36134"],
+      ["DMC 434","Brown Light","#804625"],["DMC 433","Brown Medium","#643823"],["DMC 801","Coffee Brown Dark","#573324"],
+      ["DMC 898","Coffee Brown Very Dark","#4a2e23"],["DMC 938","Coffee Brown Ultra Dark","#3d2923"],
+      ["DMC 3371","Black Brown","#2b2421"],["DMC 310","Black","#0c0c0c"],["DMC 3799","Pewter Grey Very Dark","#303438"],
+      ["DMC 413","Pewter Grey Dark","#3d4247"],["DMC 317","Pewter Grey","#4f5460"],["DMC 414","Steel Grey Dark","#646b78"],
+      ["DMC 318","Steel Grey Light","#808796"],["DMC 415","Pearl Grey","#9fa6b1"],["DMC 762","Pearl Grey Very Light","#c4c5ce"],
+      ["DMC 01","White Tin","#c5c5c5"],["DMC 02","Tin","#ababab"],["DMC 03","Medium Tin","#908f90"],["DMC 04","Dark Tin","#676464"],
+      ["DMC 05","Light Driftwood","#bbafa5"],["DMC 06","Medium Light Driftwood","#b4a293"],["DMC 07","Driftwood","#746256"],
+      ["DMC 08","Dark Driftwood","#695b50"],["DMC 09","Very Dark Cocoa","#483837"],["DMC 779","Cocoa Dark","#543836"],
+      ["DMC 3860","Cocoa","#6f4f4b"],["DMC 3861","Cocoa Light","#8d6c6a"],["DMC 3862","Mocha Beige Dark","#7c553e"],
+      ["DMC 3863","Mocha Beige Medium","#92694f"],["DMC 3864","Mocha Beige Light","#b1896f"],
+      ["DMC 842","Beige Brown Very Light","#bf9f87"],["DMC 841","Beige Brown Light","#9b7863"],
+      ["DMC 840","Beige Brown Medium","#7f5c4a"],["DMC 839","Beige Brown Dark","#553d34"],
+      ["DMC 838","Beige Brown Very Dark","#453029"],["DMC 3031","Mocha Brown Very Dark","#422e25"],
+      ["DMC 3781","Mocha Brown Dark","#503d2e"],["DMC 3782","Mocha Brown Light","#ac9278"],
+      ["DMC 3021","Brown Grey Very Dark","#46382e"],["DMC 3022","Brown Grey Medium","#73725f"],
+      ["DMC 3023","Brown Grey Light","#938d76"],["DMC 3024","Brown Grey Very Light","#b9b09f"],
+      ["DMC 640","Beige Grey Very Dark","#72644f"],["DMC 642","Beige Grey Dark","#8c7d63"],
+      ["DMC 644","Beige Grey Medium","#bab094"],["DMC 610","Drab Brown Dark","#604a30"],
+      ["DMC 611","Drab Brown","#705a3d"],["DMC 612","Drab Brown Light","#99815a"],["DMC 613","Drab Brown Very Light","#ac966d"],
+      ["DMC 300","Mahogany Very Dark","#632e20"],["DMC 400","Mahogany Dark","#753321"],["DMC 301","Mahogany Medium","#994725"],
+      ["DMC 3776","Mahogany Light","#bd5f36"],["DMC 402","Mahogany Very Light","#e8895b"],["DMC 3856","Mahogany Ultra Very Light","#e5a472"],
+      ["DMC 975","Golden Brown Dark","#793a20"],["DMC 3826","Golden Brown","#9c4d25"],["DMC 976","Golden Brown Medium","#c46a2c"],
+      ["DMC 977","Golden Brown Light","#e6833d"],["DMC 3827","Golden Brown Pale","#e19858"],
+      ["DMC 3770","Tawny Very Light","#ffe6c9"],["DMC 951","Tawny Light","#f7cea9"],["DMC 945","Tawny Medium","#eeb28f"],
+      ["DMC 948","Peach Very Light","#fdd5c1"],["DMC 754","Peach Light","#f4b096"],["DMC 353","Peach","#fea693"],
+      ["DMC 3774","Desert Sand Very Light","#e9bea6"],["DMC 950","Desert Sand Light","#dfac93"],
+      ["DMC 3773","Desert Sand Medium","#cf866d"],["DMC 3064","Desert Sand","#b87359"],
+      ["DMC 3772","Desert Sand Very Dark","#935a4b"],["DMC 632","Desert Sand Ultra Very Dark","#723d34"],
+      ["DMC 3779","Terra Cotta Ultra Very Light","#e8a492"],["DMC 758","Terra Cotta Very Light","#db917a"],
+      ["DMC 3778","Terra Cotta Light","#c1695a"],["DMC 356","Terra Cotta Medium","#ad4f45"],
+      ["DMC 3830","Terra Cotta","#9c3a36"],["DMC 355","Terra Cotta Dark","#882e2c"],["DMC 3777","Terra Cotta Very Dark","#822529"],
+      ["DMC 3857","Rosewood Dark","#572523"],["DMC 3858","Rosewood Medium","#753d36"],["DMC 3859","Rosewood Light","#b26d5c"],
+      ["DMC 819","Baby Pink Light","#ffdeda"],["DMC 818","Baby Pink","#ffd0d2"],["DMC 225","Shell Pink Ultra Very Light","#f5c4bd"],
+      ["DMC 224","Shell Pink Very Light","#d48f8b"],["DMC 223","Shell Pink Light","#b35c65"],["DMC 221","Shell Pink Very Dark","#6d2329"],
+      ["DMC 776","Pink Medium","#fca8ad"],["DMC 3326","Rose Light","#f793a6"],["DMC 899","Rose Medium","#eb6682"],
+      ["DMC 335","Rose","#d44464"],["DMC 309","Rose Deep","#ad203e"],["DMC 326","Rose Very Deep","#a61238"],
+      ["DMC 666","Christmas Red Bright","#c90023"],["DMC 321","Christmas Red","#ac0025"],["DMC 304","Christmas Red Medium","#9a0029"],
+      ["DMC 498","Christmas Red Dark","#880025"],["DMC 814","Garnet Dark","#5b1325"],["DMC 902","Garnet Very Dark","#5b202e"],
+      ["DMC 605","Cranberry Very Light","#fe98c1"],["DMC 603","Cranberry","#e94f8c"],["DMC 600","Cranberry Very Dark","#af0047"],
+      ["DMC 352","Coral Light","#f27365"],["DMC 351","Coral","#e04d46"],["DMC 349","Coral Dark","#bd1c29"],
+      ["DMC 722","Orange Spice Light","#ff824a"],["DMC 721","Orange Spice Medium","#f25c2c"],["DMC 720","Orange Spice dark","#d2421b"],
+      ["DMC 947","Burnt Orange","#ff4a1b"],["DMC 740","Tangerine","#ff6c1b"],["DMC 742","Tangerine Light","#ffa523"],
+      ["DMC 3855","Autumn Gold Light","#f9c170"],["DMC 3854","Autumn Gold Medium","#f29347"],["DMC 3853","Autumn Gold Dark","#d1642c"],
+      ["DMC 3823","Yellow Ultra Pale","#feedb4"],["DMC 3078","Golden Yellow Very Light","#faeb97"],
+      ["DMC 727","Topaz Very Light","#ffe471"],["DMC 726","Topaz Light","#ffd447"],["DMC 725","Topaz","#fcba40"],
+      ["DMC 973","Canary Bright","#ffcf00"],["DMC 444","Lemon Dark","#f0b900"],["DMC 307","Lemon","#fbde18"],
+      ["DMC 677","Old Gold Very Light","#eacf8e"],["DMC 676","Old Gold Light","#e6b469"],
+      ["DMC 729","Old Gold Medium","#c28940"],["DMC 680","Old Gold Dark","#a67334"],
+      ["DMC 372","Mustard Light","#a39361"],["DMC 371","Mustard","#8f7a47"],["DMC 370","Mustard Medium","#826e3d"],
+      ["DMC 734","Olive Green Light","#b09d47"],["DMC 733","Olive Green Medium","#988630"],["DMC 730","Olive Green Very Dark","#574d20"],
+      ["DMC 3348","Yellow Green Light","#a3b86a"],["DMC 3347","Yellow Green Medium","#6b834a"],
+      ["DMC 3346","Hunter Green","#4d6130"],["DMC 3345","Hunter Green Dark","#344a25"],["DMC 895","Hunter Green Very Dark","#253d25"],
+      ["DMC 369","Pistachio Green Very Light","#c1d49d"],["DMC 368","Pistachio Green Light","#7ba476"],
+      ["DMC 320","Pistachio Green Medium","#5a7f5a"],["DMC 367","Pistachio Green Dark","#406647"],["DMC 319","Pistachio Green Very Dark","#25402c"],
+      ["DMC 704","Chartreuse Bright","#78ad44"],["DMC 702","Kelly Green","#34853e"],["DMC 700","Christmas Green Bright","#00703e"],
+      ["DMC 699","Christmas Green","#005f3d"],["DMC 912","Emerald Green Light","#309c66"],["DMC 909","Emerald Green Very Dark","#006540"],
+      ["DMC 964","Sea Green Light","#75cdc1"],["DMC 959","Sea Green Medium","#30ad9d"],["DMC 958","Sea Green Dark","#009887"],
+      ["DMC 3849","Teal Green Light","#44918d"],["DMC 3848","Teal Green Medium","#186d6a"],["DMC 3847","Teal Green Dark","#00504d"],
+      ["DMC 3756","Baby Blue Ultra Very Light","#ddedf3"],["DMC 747","Sky Blue Very Light","#addbe1"],
+      ["DMC 827","Blue Very Light","#87b4d0"],["DMC 3325","Baby Blue light","#8eb8d8"],["DMC 3755","Baby Blue","#6998c4"],
+      ["DMC 334","Baby Blue Medium","#4a75a6"],["DMC 322","Baby Blue Dark","#40669b"],["DMC 312","Navy Blue Light","#23426f"],
+      ["DMC 311","Navy Blue Medium","#203050"],["DMC 336","Navy Blue","#202c4f"],["DMC 823","Navy Blue Dark","#20233a"],
+      ["DMC 939","Navy Blue Very Dark","#1b1b2c"],["DMC 996","Electric Blue Medium","#0097e1"],["DMC 995","Electric Blue Dark","#006fbc"],
+      ["DMC 799","Delft Blue Medium","#537bb5"],["DMC 797","Royal Blue","#293a7c"],["DMC 820","Royal Blue Very Dark","#202063"],
+      ["DMC 3747","Blue Violet Very Light","#adbadf"],["DMC 341","Blue Violet Light","#929ecb"],
+      ["DMC 340","Blue Violet Medium","#7c76be"],["DMC 333","Blue Violet Very Dark","#4f3687"],
+      ["DMC 211","Lavender Light","#d6b5e3"],["DMC 210","Lavender Medium","#be91cd"],
+      ["DMC 209","Lavender Dark","#a66cb3"],["DMC 208","Lavender Very Dark","#824596"],
+      ["DMC 554","Violet Light","#c48bc3"],["DMC 553","Violet","#924f92"],["DMC 550","Violet Very Dark","#47184b"],
+      ["DMC 3608","Plum Very Light","#d770ad"],["DMC 718","Plum","#a7206f"],["DMC 915","Plum Dark","#76003d"],
+      ["DMC 3836","Grape Light","#a26c90"],["DMC 3835","Grape Medium","#714061"],["DMC 3834","Grape Dark","#5b294a"]
+    ];
+
+    const state = {
+      img: null,
+      stitches: 64,
+      rows: 88,
+      kColors: 8,
+      stitchAspect: 0.8,
+      paletteMode: "dmc", // "dmc" | "free" | "custom"
+      customCatalog: [],
+      despeckle: true,
+      showCodes: true,
+      showGrid: true,
+      palette: [],
+      labels: null,
+      originalLabels: null,
+      selectedBrush: 0,
+      isPainting: false,
+      padLeft: 32,
+      padRight: 32,
+      padTop: 28,
+      padBottom: 28,
+      cellW: 12,
+      cellH: 9.6
+    };
+
+    const els = {
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      resetSampleBtn: document.getElementById("resetSampleBtn"),
+      widthSlider: document.getElementById("widthSlider"),
+      widthVal: document.getElementById("widthVal"),
+      colorsSlider: document.getElementById("colorsSlider"),
+      colorsVal: document.getElementById("colorsVal"),
+      modeKnitBtn: document.getElementById("modeKnitBtn"),
+      modeSquareBtn: document.getElementById("modeSquareBtn"),
+      palDmcBtn: document.getElementById("palDmcBtn"),
+      palFreeBtn: document.getElementById("palFreeBtn"),
+      palCustomBtn: document.getElementById("palCustomBtn"),
+      customPalRow: document.getElementById("customPalRow"),
+      despeckleChk: document.getElementById("despeckleChk"),
+      codesChk: document.getElementById("codesChk"),
+      gridChk: document.getElementById("gridChk"),
+      paletteList: document.getElementById("paletteList"),
+      catalogNote: document.getElementById("catalogNote"),
+      copyListBtn: document.getElementById("copyListBtn"),
+      gridChip: document.getElementById("gridChip"),
+      sizeChip: document.getElementById("sizeChip"),
+      brushHint: document.getElementById("brushHint"),
+      resetEditsBtn: document.getElementById("resetEditsBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      printBtn: document.getElementById("printBtn"),
+      chartCanvas: document.getElementById("chartCanvas"),
+      printLegendBody: document.getElementById("printLegendBody"),
+      customPaletteBtn: document.getElementById("customPaletteBtn"),
+      customModal: document.getElementById("customModal"),
+      customPaletteInput: document.getElementById("customPaletteInput"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      saveCustomPalBtn: document.getElementById("saveCustomPalBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
+
+    function hexToRgb(hex) {
+      const h = hex.replace("#", "").trim();
+      if (h.length !== 6) return [128, 128, 128];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function luminance(r, g, b) {
+      return 0.299 * r + 0.587 * g + 0.114 * b;
+    }
+
+    function rgbToLab(r, g, b) {
+      let sr = r / 255, sg = g / 255, sb = b / 255;
+      sr = sr > 0.04045 ? Math.pow((sr + 0.055) / 1.055, 2.4) : sr / 12.92;
+      sg = sg > 0.04045 ? Math.pow((sg + 0.055) / 1.055, 2.4) : sg / 12.92;
+      sb = sb > 0.04045 ? Math.pow((sb + 0.055) / 1.055, 2.4) : sb / 12.92;
+
+      let x = (sr * 0.4124 + sg * 0.3576 + sb * 0.1805) / 0.95047;
+      let y = (sr * 0.2126 + sg * 0.7152 + sb * 0.0722) / 1.00000;
+      let z = (sr * 0.0193 + sg * 0.1192 + sb * 0.9505) / 1.08883;
+
+      const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const fx = f(x), fy = f(y), fz = f(z);
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    }
+
+    // Precompute LAB for DMC catalog
+    const DMC_LAB = DMC_CATALOG.map(([code, name, hex]) => {
+      const [r, g, b] = hexToRgb(hex);
+      return { code, name, hex: hex.toUpperCase(), r, g, b, lum: luminance(r, g, b), lab: rgbToLab(r, g, b) };
+    });
+
+    function matchToCatalog(paletteRgbList, catalogLab) {
+      const used = new Set();
+      return paletteRgbList.map((item) => {
+        const targetLab = rgbToLab(item.r, item.g, item.b);
+        let best = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < catalogLab.length; i++) {
+          if (used.has(i) && catalogLab.length >= paletteRgbList.length) continue;
+          const c = catalogLab[i];
+          const dL = targetLab[0] - c.lab[0];
+          const da = targetLab[1] - c.lab[1];
+          const db = targetLab[2] - c.lab[2];
+          const d = Math.sqrt(dL * dL + da * da + db * db);
+          if (d < bestDist) {
+            bestDist = d;
+            best = { idx: i, item: c, dist: d };
+          }
+        }
+        if (best) {
+          used.add(best.idx);
+          const matchPct = Math.max(55, Math.min(99, Math.round(100 - best.dist * 1.1)));
+          return {
+            ...item,
+            r: best.item.r,
+            g: best.item.g,
+            b: best.item.b,
+            hex: best.item.hex,
+            lum: best.item.lum,
+            brandCode: best.item.code,
+            brandName: best.item.name,
+            matchPct
+          };
+        }
+        return item;
+      });
+    }
+
+    function runKMeansLab(pixelsRgb, k) {
+      const n = pixelsRgb.length / 3;
+      const labs = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const [L, a, b] = rgbToLab(pixelsRgb[i * 3], pixelsRgb[i * 3 + 1], pixelsRgb[i * 3 + 2]);
+        labs[i * 3] = L;
+        labs[i * 3 + 1] = a;
+        labs[i * 3 + 2] = b;
+      }
+
+      const centers = new Float32Array(k * 3);
+      const firstIdx = Math.floor(n / 2);
+      centers[0] = labs[firstIdx * 3];
+      centers[1] = labs[firstIdx * 3 + 1];
+      centers[2] = labs[firstIdx * 3 + 2];
+
+      const minDistSq = new Float32Array(n);
+      minDistSq.fill(Infinity);
+
+      for (let c = 1; c < k; c++) {
+        let bestIdx = 0, maxD = -1;
+        for (let i = 0; i < n; i++) {
+          const dL = labs[i * 3] - centers[(c - 1) * 3];
+          const da = labs[i * 3 + 1] - centers[(c - 1) * 3 + 1];
+          const db = labs[i * 3 + 2] - centers[(c - 1) * 3 + 2];
+          const d = dL * dL + da * da + db * db;
+          if (d < minDistSq[i]) minDistSq[i] = d;
+          if (minDistSq[i] > maxD) { maxD = minDistSq[i]; bestIdx = i; }
+        }
+        centers[c * 3] = labs[bestIdx * 3];
+        centers[c * 3 + 1] = labs[bestIdx * 3 + 1];
+        centers[c * 3 + 2] = labs[bestIdx * 3 + 2];
+      }
+
+      const labels = new Uint8Array(n);
+      const sumL = new Float64Array(k);
+      const sumA = new Float64Array(k);
+      const sumB = new Float64Array(k);
+      const counts = new Int32Array(k);
+
+      for (let it = 0; it < 26; it++) {
+        let changed = 0;
+        sumL.fill(0); sumA.fill(0); sumB.fill(0); counts.fill(0);
+        for (let i = 0; i < n; i++) {
+          const L = labs[i * 3], a = labs[i * 3 + 1], b = labs[i * 3 + 2];
+          let bestC = 0, bestD = Infinity;
+          for (let c = 0; c < k; c++) {
+            const dL = L - centers[c * 3];
+            const da = a - centers[c * 3 + 1];
+            const db = b - centers[c * 3 + 2];
+            const d = dL * dL + da * da + db * db;
+            if (d < bestD) { bestD = d; bestC = c; }
+          }
+          if (labels[i] !== bestC) { labels[i] = bestC; changed++; }
+          sumL[bestC] += L; sumA[bestC] += a; sumB[bestC] += b; counts[bestC]++;
+        }
+        for (let c = 0; c < k; c++) {
+          if (counts[c] > 0) {
+            centers[c * 3] = sumL[c] / counts[c];
+            centers[c * 3 + 1] = sumA[c] / counts[c];
+            centers[c * 3 + 2] = sumB[c] / counts[c];
+          }
+        }
+        if (changed === 0) break;
+      }
+
+      const rgbSums = Array.from({ length: k }, () => [0, 0, 0, 0]);
+      for (let i = 0; i < n; i++) {
+        const c = labels[i];
+        rgbSums[c][0] += pixelsRgb[i * 3];
+        rgbSums[c][1] += pixelsRgb[i * 3 + 1];
+        rgbSums[c][2] += pixelsRgb[i * 3 + 2];
+        rgbSums[c][3] += 1;
+      }
+
+      let rawPalette = rgbSums.map((s, idx) => {
+        const cnt = Math.max(1, s[3]);
+        const r = Math.round(s[0] / cnt), g = Math.round(s[1] / cnt), b = Math.round(s[2] / cnt);
+        return { oldIdx: idx, r, g, b, hex: rgbToHex(r, g, b), lum: luminance(r, g, b), brandCode: "", brandName: "", matchPct: null };
+      });
+
+      // Match to real market yarn catalog if active
+      if (state.paletteMode === "dmc") {
+        rawPalette = matchToCatalog(rawPalette, DMC_LAB);
+      } else if (state.paletteMode === "custom" && state.customCatalog.length > 0) {
+        rawPalette = matchToCatalog(rawPalette, state.customCatalog);
+      }
+
+      // Re-assign each pixel to nearest final matched palette color in LAB for best fidelity
+      if (state.paletteMode !== "free") {
+        const palLabs = rawPalette.map(p => rgbToLab(p.r, p.g, p.b));
+        for (let i = 0; i < n; i++) {
+          const L = labs[i * 3], a = labs[i * 3 + 1], b = labs[i * 3 + 2];
+          let bestC = 0, bestD = Infinity;
+          for (let c = 0; c < k; c++) {
+            const dL = L - palLabs[c][0], da = a - palLabs[c][1], db = b - palLabs[c][2];
+            const d = dL * dL + da * da + db * db;
+            if (d < bestD) { bestD = d; bestC = c; }
+          }
+          labels[i] = bestC;
+        }
+      }
+
+      rawPalette.sort((a, b) => a.lum - b.lum);
+      const mapOldToNew = new Uint8Array(k);
+      const palette = rawPalette.map((item, newIdx) => {
+        mapOldToNew[item.oldIdx] = newIdx;
+        return { ...item, code: CODES[newIdx] };
+      });
+
+      const sortedLabels = new Uint8Array(n);
+      for (let i = 0; i < n; i++) sortedLabels[i] = mapOldToNew[labels[i]];
+      return { labels: sortedLabels, palette };
+    }
+
+    function applyDespeckle(labels, cols, rows) {
+      const out = new Uint8Array(labels);
+      const freq = new Int32Array(20);
+      for (let r = 1; r < rows - 1; r++) {
+        for (let c = 1; c < cols - 1; c++) {
+          const idx = r * cols + c;
+          const cur = labels[idx];
+          freq.fill(0);
+          let bestVal = cur, bestCnt = 0;
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const v = labels[(r + dr) * cols + (c + dc)];
+              freq[v]++;
+              if (freq[v] > bestCnt) { bestCnt = freq[v]; bestVal = v; }
+            }
+          }
+          if (bestCnt >= 7 && bestVal !== cur) out[idx] = bestVal;
+        }
+      }
+      return out;
+    }
+
+    function processImage() {
+      if (!state.img) return;
+      const cols = state.stitches;
+      const ratio = state.img.height / state.img.width;
+      const rows = Math.max(20, Math.min(220, Math.round((cols * ratio) / state.stitchAspect)));
+      state.rows = rows;
+
+      const off = document.createElement("canvas");
+      off.width = cols;
+      off.height = rows;
+      const octx = off.getContext("2d");
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
+      octx.drawImage(state.img, 0, 0, cols, rows);
+
+      const data = octx.getImageData(0, 0, cols, rows).data;
+      const pixelsRgb = new Uint8Array(cols * rows * 3);
+      for (let i = 0; i < cols * rows; i++) {
+        for (let ch = 0; ch < 3; ch++) {
+          let v = data[i * 4 + ch] / 255;
+          v = Math.pow(v, 0.88);
+          v = (v - 0.5) * 1.07 + 0.5;
+          pixelsRgb[i * 3 + ch] = Math.max(0, Math.min(255, Math.round(v * 255)));
+        }
+      }
+
+      const kEff = (state.paletteMode === "custom" && state.customCatalog.length > 0)
+        ? Math.min(state.kColors, state.customCatalog.length)
+        : state.kColors;
+
+      const km = runKMeansLab(pixelsRgb, kEff);
+      state.palette = km.palette;
+      state.labels = state.despeckle ? applyDespeckle(km.labels, cols, rows) : km.labels;
+      state.originalLabels = new Uint8Array(state.labels);
+      if (state.selectedBrush >= state.palette.length) state.selectedBrush = 0;
+
+      updateSummaryChips();
+      renderPalette();
+      renderChartCanvas();
+    }
+
+    function updateSummaryChips() {
+      els.gridChip.textContent = `${state.stitches} × ${state.rows} دونه/رج`;
+      // Approx size at standard 20 sts / 10cm (0.5cm per stitch)
+      const cmW = Math.round(state.stitches * 0.5);
+      const cmH = Math.round(state.rows * 0.5 * state.stitchAspect);
+      els.sizeChip.textContent = `اندازه تقریبی: ${cmW} × ${cmH} سانتی‌متر`;
+    }
+
+    function renderPalette() {
+      const counts = new Int32Array(state.palette.length);
+      for (let i = 0; i < state.labels.length; i++) counts[state.labels[i]]++;
+      const total = Math.max(1, state.labels.length);
+
+      els.paletteList.innerHTML = "";
+      els.printLegendBody.innerHTML = "";
+
+      state.palette.forEach((p, idx) => {
+        const pct = ((counts[idx] / total) * 100).toFixed(1);
+        const meters = Math.max(1, Math.round(counts[idx] * 0.025)); // ~2.5cm yarn per stitch
+        const txtCol = p.lum < 125 ? "#ffffff" : "#111111";
+        const displayTitle = p.brandCode ? `${p.brandCode} — ${p.brandName}` : `رنگ آزاد (${p.hex})`;
+        const matchHtml = p.matchPct ? `<span class="match-tag">تطابق ${p.matchPct}٪</span>` : "";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch-item" + (idx === state.selectedBrush ? " selected" : "");
+        btn.innerHTML = `
+          <span class="swatch-color" style="background:${p.hex};color:${txtCol};">${p.code}</span>
+          <span class="swatch-info">
+            <span class="swatch-name" dir="ltr" style="text-align:right;">${displayTitle}</span>
+            <span class="swatch-sub">
+              <span>${counts[idx]} دونه (${pct}٪) · ~${meters} متر</span>
+              ${matchHtml}
+            </span>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          state.selectedBrush = idx;
+          renderPalette();
+        });
+        els.paletteList.appendChild(btn);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td style="text-align:center;font-weight:700;">${p.code}</td>
+          <td style="text-align:center;"><span style="display:inline-block;width:20px;height:14px;background:${p.hex};border:1px solid #888;"></span></td>
+          <td dir="ltr" style="text-align:right;">${displayTitle} (${p.hex})</td>
+          <td>${counts[idx]} (${pct}٪)</td>
+          <td>حدود ${meters} متر</td>
+        `;
+        els.printLegendBody.appendChild(tr);
+      });
+
+      const active = state.palette[state.selectedBrush];
+      if (active) {
+        const lbl = active.brandCode ? `${active.code} (${active.brandCode})` : `${active.code} (${active.hex})`;
+        els.brushHint.textContent = `قلم‌مو: ${lbl}`;
+      }
+    }
+
+    function renderChartCanvas() {
+      if (!state.labels) return;
+      const cols = state.stitches, rows = state.rows;
+      const cellW = cols <= 52 ? 15 : cols <= 76 ? 12 : cols <= 100 ? 10 : 9;
+      const cellH = cellW * state.stitchAspect;
+      state.cellW = cellW;
+      state.cellH = cellH;
+
+      const padL = state.padLeft, padR = state.padRight, padT = state.padTop, padB = state.padBottom;
+      const gridW = cols * cellW, gridH = rows * cellH;
+      const canvas = els.chartCanvas;
+      canvas.width = Math.ceil(padL + gridW + padR);
+      canvas.height = Math.ceil(padT + gridH + padB);
+
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const fontSz = Math.max(6, Math.floor(Math.min(cellW, cellH) * 0.68));
+      ctx.font = `700 ${fontSz}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let r = 0; r < rows; r++) {
+        const y = padT + r * cellH;
+        for (let c = 0; c < cols; c++) {
+          const x = padL + c * cellW;
+          const p = state.palette[state.labels[r * cols + c]];
+          ctx.fillStyle = p.hex;
+          ctx.fillRect(x, y, cellW + 0.4, cellH + 0.4);
+          if (state.showCodes && cellW >= 9) {
+            ctx.fillStyle = p.lum < 125 ? "#ffffff" : "#111111";
+            ctx.fillText(p.code, x + cellW / 2, y + cellH / 2 + 0.5);
+          }
+        }
+      }
+
+      if (state.showGrid) {
+        for (let c = 0; c <= cols; c++) {
+          const major = (cols - c) % 10 === 0;
+          ctx.beginPath();
+          ctx.strokeStyle = major ? "rgba(25,25,25,0.85)" : "rgba(120,120,120,0.35)";
+          ctx.lineWidth = major ? 1.2 : 0.5;
+          const x = padL + c * cellW;
+          ctx.moveTo(x, padT); ctx.lineTo(x, padT + gridH); ctx.stroke();
+        }
+        for (let r = 0; r <= rows; r++) {
+          const major = (rows - r) % 10 === 0;
+          ctx.beginPath();
+          ctx.strokeStyle = major ? "rgba(25,25,25,0.85)" : "rgba(120,120,120,0.35)";
+          ctx.lineWidth = major ? 1.2 : 0.5;
+          const y = padT + r * cellH;
+          ctx.moveTo(padL, y); ctx.lineTo(padL + gridW, y); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "#374151";
+      ctx.font = "700 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let c = 0; c < cols; c++) {
+        const stNum = cols - c;
+        if (stNum === 1 || stNum === cols || stNum % 10 === 0) {
+          const x = padL + c * cellW + cellW / 2;
+          ctx.fillText(String(stNum), x, padT - 12);
+          ctx.fillText(String(stNum), x, padT + gridH + 13);
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        const rowNum = rows - r;
+        if (rowNum === 1 || rowNum === rows || rowNum % 10 === 0) {
+          const y = padT + r * cellH + cellH / 2;
+          ctx.fillText(String(rowNum), padL - 15, y);
+          ctx.fillText(String(rowNum), padL + gridW + 15, y);
+        }
+      }
+    }
+
+    // Export high-res PNG with yarn shopping legend appended at bottom
+    function exportChartPng() {
+      const src = els.chartCanvas;
+      const legendCols = 2;
+      const legendRows = Math.ceil(state.palette.length / legendCols);
+      const legendH = 36 + legendRows * 26 + 14;
+      const out = document.createElement("canvas");
+      out.width = Math.max(src.width, 620);
+      out.height = src.height + legendH;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      const offsetX = Math.floor((out.width - src.width) / 2);
+      ctx.drawImage(src, offsetX, 0);
+
+      const yStart = src.height + 10;
+      ctx.fillStyle = "#5b2c20";
+      ctx.font = "700 13px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(`Yarn Legend (${state.stitches} x ${state.rows})`, 20, yStart + 14);
+
+      const counts = new Int32Array(state.palette.length);
+      for (let i = 0; i < state.labels.length; i++) counts[state.labels[i]]++;
+
+      const colW = (out.width - 40) / legendCols;
+      state.palette.forEach((p, i) => {
+        const c = i % legendCols;
+        const r = Math.floor(i / legendCols);
+        const x = 20 + c * colW;
+        const y = yStart + 30 + r * 26;
+        ctx.fillStyle = p.hex;
+        ctx.fillRect(x, y, 20, 18);
+        ctx.strokeStyle = "#444";
+        ctx.strokeRect(x, y, 20, 18);
+        ctx.fillStyle = p.lum < 125 ? "#fff" : "#111";
+        ctx.font = "700 11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(p.code, x + 10, y + 10);
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "600 11px sans-serif";
+        ctx.textAlign = "left";
+        const label = p.brandCode ? `${p.brandCode} ${p.brandName}` : p.hex;
+        ctx.fillText(`${label} (${counts[i]} sts)`, x + 28, y + 13);
+      });
+
+      const a = document.createElement("a");
+      a.download = `knitting-chart-${state.stitches}x${state.rows}.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+      showToast("نقشه همراه با لیست رنگ‌ها دانلود شد!");
+    }
+
+    // Paint stitches on click/drag
+    function paintAtPointer(evt) {
+      if (!state.labels) return;
+      const rect = els.chartCanvas.getBoundingClientRect();
+      const x = (evt.clientX - rect.left) * (els.chartCanvas.width / rect.width) - state.padLeft;
+      const y = (evt.clientY - rect.top) * (els.chartCanvas.height / rect.height) - state.padTop;
+      const col = Math.floor(x / state.cellW);
+      const row = Math.floor(y / state.cellH);
+      if (col < 0 || col >= state.stitches || row < 0 || row >= state.rows) return;
+      const idx = row * state.stitches + col;
+      if (state.labels[idx] !== state.selectedBrush) {
+        state.labels[idx] = state.selectedBrush;
+        renderChartCanvas();
+        renderPalette();
+      }
+    }
+
+    els.chartCanvas.addEventListener("pointerdown", (e) => { state.isPainting = true; paintAtPointer(e); });
+    els.chartCanvas.addEventListener("pointermove", (e) => { if (state.isPainting) paintAtPointer(e); });
+    window.addEventListener("pointerup", () => { state.isPainting = false; });
+
+    function setPaletteMode(mode) {
+      state.paletteMode = mode;
+      els.palDmcBtn.classList.toggle("active", mode === "dmc");
+      els.palFreeBtn.classList.toggle("active", mode === "free");
+      els.palCustomBtn.classList.toggle("active", mode === "custom");
+      if (mode === "dmc") {
+        els.catalogNote.textContent = "رنگ‌ها با جدول رسمی رنگ‌بندی DMC تطبیق داده می‌شوند. روی هر رنگ کلیک کن تا روی نقشه ویرایش دستی انجام دهی.";
+      } else if (mode === "custom") {
+        els.catalogNote.textContent = `تطبیق با پالت سفارشی شما (${state.customCatalog.length} رنگ).`;
+      } else {
+        els.catalogNote.textContent = "حالت رنگ آزاد: نزدیک‌ترین رنگ‌های خود عکس بدون محدودیت برند.";
+      }
+      processImage();
+    }
+
+    function parseCustomCatalog(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      for (const line of lines) {
+        const parts = line.split(",").map(s => s.trim());
+        if (parts.length < 2) continue;
+        const hexPart = parts[parts.length - 1];
+        if (!/^#?[0-9a-fA-F]{6}$/.test(hexPart)) continue;
+        const hex = (hexPart.startsWith("#") ? hexPart : "#" + hexPart).toUpperCase();
+        const code = parts[0];
+        const name = parts.length >= 3 ? parts.slice(1, -1).join(" ") : code;
+        const [r, g, b] = hexToRgb(hex);
+        items.push({ code, name, hex, r, g, b, lum: luminance(r, g, b), lab: rgbToLab(r, g, b) });
+      }
+      return items;
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("لطفاً یک فایل تصویری معتبر انتخاب کن.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const im = new Image();
+        im.onload = () => {
+          state.img = im;
+          processImage();
+          showToast("عکس شما با موفقیت به نقشه تبدیل شد!");
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Event Listeners
+    els.fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+    });
+
+    els.dropzone.addEventListener("dragover", (e) => { e.preventDefault(); els.dropzone.classList.add("dragover"); });
+    els.dropzone.addEventListener("dragleave", () => els.dropzone.classList.remove("dragover"));
+    els.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    els.resetSampleBtn.addEventListener("click", () => {
+      loadSourceImage(SAMPLE_SRC, "عکس نمونه دوباره بارگذاری شد.");
+    });
+
+    els.widthSlider.addEventListener("input", () => {
+      state.stitches = Number(els.widthSlider.value);
+      els.widthVal.textContent = state.stitches;
+      processImage();
+    });
+
+    els.colorsSlider.addEventListener("input", () => {
+      state.kColors = Number(els.colorsSlider.value);
+      els.colorsVal.textContent = state.kColors;
+      processImage();
+    });
+
+    els.modeKnitBtn.addEventListener("click", () => {
+      state.stitchAspect = 0.8;
+      els.modeKnitBtn.classList.add("active");
+      els.modeSquareBtn.classList.remove("active");
+      processImage();
+    });
+
+    els.modeSquareBtn.addEventListener("click", () => {
+      state.stitchAspect = 1.0;
+      els.modeSquareBtn.classList.add("active");
+      els.modeKnitBtn.classList.remove("active");
+      processImage();
+    });
+
+    els.palDmcBtn.addEventListener("click", () => setPaletteMode("dmc"));
+    els.palFreeBtn.addEventListener("click", () => setPaletteMode("free"));
+    els.palCustomBtn.addEventListener("click", () => setPaletteMode("custom"));
+
+    els.despeckleChk.addEventListener("change", () => { state.despeckle = els.despeckleChk.checked; processImage(); });
+    els.codesChk.addEventListener("change", () => { state.showCodes = els.codesChk.checked; renderChartCanvas(); });
+    els.gridChk.addEventListener("change", () => { state.showGrid = els.gridChk.checked; renderChartCanvas(); });
+
+    els.resetEditsBtn.addEventListener("click", () => {
+      if (!state.originalLabels) return;
+      state.labels = new Uint8Array(state.originalLabels);
+      renderChartCanvas();
+      renderPalette();
+      showToast("ویرایش‌های دستی لغو شد.");
+    });
+
+    els.copyListBtn.addEventListener("click", () => {
+      const counts = new Int32Array(state.palette.length);
+      for (let i = 0; i < state.labels.length; i++) counts[state.labels[i]]++;
+      const lines = state.palette.map((p, i) => {
+        const m = Math.max(1, Math.round(counts[i] * 0.025));
+        const name = p.brandCode ? `${p.brandCode} (${p.brandName})` : p.hex;
+        return `${p.code}: ${name} — ${counts[i]} دونه (~${m} متر)`;
+      });
+      const text = `لیست خرید نخ و کاموا (${state.stitches}×${state.rows}):\n` + lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("لیست خرید کپی شد!")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("لیست خرید کپی شد!"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    els.downloadBtn.addEventListener("click", exportChartPng);
+    els.printBtn.addEventListener("click", () => window.print());
+
+    els.customPaletteBtn.addEventListener("click", () => els.customModal.classList.remove("hidden"));
+    els.closeModalBtn.addEventListener("click", () => els.customModal.classList.add("hidden"));
+    els.saveCustomPalBtn.addEventListener("click", () => {
+      const parsed = parseCustomCatalog(els.customPaletteInput.value);
+      if (parsed.length < 3) {
+        showToast("لطفاً حداقل ۳ رنگ معتبر با فرمت کد، نام، #HEX وارد کن.");
+        return;
+      }
+      state.customCatalog = parsed;
+      try { localStorage.setItem("knit_custom_palette", els.customPaletteInput.value); } catch (e) {}
+      els.customPalRow.classList.remove("hidden");
+      els.customModal.classList.add("hidden");
+      setPaletteMode("custom");
+      showToast(`پالت سفارشی با ${parsed.length} رنگ ذخیره و اعمال شد!`);
+    });
+
+    function loadSourceImage(src, msg) {
+      const im = new Image();
+      im.onload = () => {
+        state.img = im;
+        processImage();
+        if (msg) showToast(msg);
+      };
+      im.src = src;
+    }
+
+    // Restore saved custom palette if any
+    try {
+      const saved = localStorage.getItem("knit_custom_palette");
+      if (saved) {
+        const parsed = parseCustomCatalog(saved);
+        if (parsed.length >= 3) {
+          state.customCatalog = parsed;
+          els.customPaletteInput.value = saved;
+          els.customPalRow.classList.remove("hidden");
+        }
+      }
+    } catch (e) {}
+
+    loadSourceImage(SAMPLE_SRC, "");
+  </script>
+</body>
+</html>
